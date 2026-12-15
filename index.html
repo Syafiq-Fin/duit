@@ -1517,7 +1517,7 @@ document.addEventListener('click',e=>{
   case 'healthinfo':openHealth();break;
   case 'asort':{const o=['custom','bal','name'];PREF.asort=o[(o.indexOf(PREF.asort||'custom')+1)%3];savePref();render();toast('Sorted by '+{custom:'your order',bal:'balance',name:'name'}[PREF.asort]);break}
   /* entry */
-  case 'ktype':syncK();K.type=v;K.cat='';K.relief='';K.pick=null;if(v==='tr'&&!K.to){const c=accts().find(x=>x.id!==K.acct);K.to=c?c.id:''}drawEntry();break;
+  case 'ktype':syncK();K.type=v;K.cat='';K.relief='';K.pick=null;if(v==='tr'){const L=accts(),fa=L.find(x=>x.id===K.acct);if(fa&&fa.type==='card'){const nb=L.find(x=>x.type!=='card');if(nb){if(!K.to||K.to===nb.id)K.to=fa.id;K.acct=nb.id}}if(!K.to||K.to===K.acct){const c=L.find(x=>x.id!==K.acct);K.to=c?c.id:''}}drawEntry();break;
   case 'kpick':syncK();K.pick=v||null;K.panel=null;drawEntry();break;
   case 'kpanel':syncK();K.panel=v||null;K.pick=null;drawEntry();break;
   case 'kmore':syncK();K.panel=K.panel?null:'date';drawEntry();break;
@@ -1527,7 +1527,7 @@ document.addEventListener('click',e=>{
   case 'kphoto':syncK();pickPhoto('entry');break;
   case 'kscan':syncK();pickPhoto('entryscan');break;
   case 'krcdel':K.rcImg=null;K.rcShow=null;if(K.rc&&K.id){K.rc=false;delRc(K.id)}drawEntry();break;
-  case 'key':keyIn(v);break;
+  case 'key':syncK();keyIn(v);break;
   case 'kop':opIn(v);break;
   case 'ksave':if(b.dataset.slid){delete b.dataset.slid;break}if(e.detail===0)saveEntry();else toast('Slide the button to save');break;
   case 'kdel':{const tid=K&&K.id;closeSheet();if(tid)delTx(tid);break}
