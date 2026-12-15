@@ -315,10 +315,35 @@ textarea.in{min-height:90px}
 .thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .thumbs button{aspect-ratio:3/4;border-radius:16px;background:var(--card) center/cover no-repeat;position:relative;overflow:hidden;text-align:left}
 .thumbs button span{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;font-size:11.5px;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#fff}
-.toast{position:fixed;left:50%;transform:translate(-50%,-140%);top:calc(env(safe-area-inset-top,0px) + 10px);background:var(--ink);color:#111;padding:10px 12px 10px 16px;border-radius:16px;font-weight:600;font-size:14px;z-index:20;max-width:92%;display:flex;gap:12px;align-items:center;transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.toast.on{transform:translate(-50%,0)}
-.toast button{background:#111;color:var(--acc);border-radius:10px;padding:5px 10px;font-size:13px;font-weight:600;min-height:30px}
-.toast button:empty{display:none}
+#satp{position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none}
+#isl{--spr:cubic-bezier(.3,1.42,.46,1);position:fixed;left:50%;top:11px;width:126px;height:37px;border-radius:19px;transform:translateX(-50%);z-index:40;background:#000;color:#fff;overflow:hidden;opacity:0;pointer-events:none;transition:width .62s var(--spr),height .62s var(--spr),border-radius .62s var(--spr),top .5s var(--spr),transform .6s var(--spr),opacity .18s;will-change:width,height}
+#isl.fb{box-shadow:0 12px 34px rgba(0,0,0,.45),inset 0 0 0 .5px rgba(255,255,255,.1);display:flex;align-items:center;gap:10px;padding:0 10px}
+#isl.fb.from{transform:translate(-50%,-16px) scale(.7)}
+#isl.on{opacity:1;pointer-events:auto}
+#isl.notr,#isl.notr *{transition:none!important}
+#isl.shut{transition:width .42s cubic-bezier(.5,0,.15,1),height .42s cubic-bezier(.5,0,.15,1),border-radius .42s cubic-bezier(.5,0,.15,1),top .42s,transform .42s cubic-bezier(.5,0,.15,1),opacity .2s .34s}
+#isl .lead,#isl .body,#isl .tv2,#isl #tbtn{opacity:0;filter:blur(8px);transform:scale(.86);transition:opacity .28s .16s,filter .36s .14s,transform .55s .12s var(--spr)}
+#isl.show .lead,#isl.show .body,#isl.show .tv2,#isl.show #tbtn{opacity:1;filter:none;transform:none}
+#isl.shut .lead,#isl.shut .body,#isl.shut .tv2,#isl.shut #tbtn,#isl.compact .body,#isl.compact #tbtn{opacity:0;filter:blur(6px);transform:scale(.9);transition:opacity .12s,filter .14s,transform .2s}
+#isl .li{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#111;flex:none}
+#isl .li svg{width:15px;height:15px}
+#isl .body b,#islm .body b{display:block;font-size:15px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
+#isl .body small,#islm .body small{display:block;font-size:13px;line-height:1.3;color:rgba(255,255,255,.62);margin-top:2px}
+#isl .tv,#islm .tv{font-size:14px;font-weight:600;color:var(--acc,#d4ff3a);white-space:nowrap;font-variant-numeric:tabular-nums}
+#isl .spin{display:block;width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.18);border-top-color:#5ad1e6;animation:islspin .8s linear infinite}
+@keyframes islspin{to{transform:rotate(360deg)}}
+#isl #tbtn{background:#1f2226;color:var(--acc,#d4ff3a);border-radius:14px;padding:6px 14px;font-size:13px;font-weight:600;min-height:32px;flex:none}
+#isl #tbtn:empty{display:none}
+#isl.di .lead{position:absolute;left:8px;top:5.5px}
+#isl.di .tv2{position:absolute;right:10px;top:0;height:37px;display:flex;align-items:center}
+#isl.di .body{position:absolute;top:44px;left:20px;right:20px}
+#isl.di.hasbtn .body{right:96px}
+#isl.di #tbtn{position:absolute;right:14px;top:46px}
+#isl.fb .body{flex:1;min-width:0}
+#isl.fb .body.nowrap,#islm .nowrap{white-space:nowrap}
+#islm{position:fixed;left:-9999px;top:0;visibility:hidden;pointer-events:none;font:inherit}
+#islm .body,#islm .tv{display:inline-block}
+#islm.di-m .body,#islm.fb-m .body:not(.nowrap){display:block}
 .status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-top:14px}
 .status i{width:8px;height:8px;border-radius:50%;background:var(--mute)}
 .status.ok i{background:var(--acc)}
@@ -333,7 +358,7 @@ textarea.in{min-height:90px}
 .bud .chips .pill.on{background:var(--acc)}
 .fade{animation:fd .28s ease}
 @keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.fade{animation:none}.sheet,.toast,.scrim{transition:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}.sheet,.scrim{transition:none}#isl,#isl *{transition:opacity .15s!important;transform:translateX(-50%)!important;filter:none!important}#isl *{transform:none!important}}
 .fl,.gauge circle{transition:width .5s,stroke-dashoffset .6s}
 </style>
 </head>
@@ -341,7 +366,7 @@ textarea.in{min-height:90px}
 <div id="app"><p class="mute">Loading your money…</p></div>
 <nav class="bar" id="nav"></nav>
 <div id="ov"><div class="scrim" data-a="close"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Details"></div></div>
-<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tbtn" data-a="undo"></button></div>
+<div id="satp"></div><div id="isl" role="status" aria-live="polite"><span class="lead"></span><div class="body"></div><span class="tv2"></span><button id="tbtn" data-a="undo"></button></div><div id="islm" aria-hidden="true"></div>
 <input type="file" id="fimg" accept="image/*" hidden>
 <input type="file" id="ffile" accept=".json,.csv,application/json,text/csv" hidden>
 <script>
@@ -522,8 +547,64 @@ const uidGen=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
-let tt,undoFn=null;
-const toast=(m,undo)=>{$('#tmsg').textContent=m;undoFn=undo||null;$('#tbtn').textContent=undo?'Undo':'';const t=$('#toast');t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{t.classList.remove('on');undoFn=null},undo?5000:2600)};
+/* ---------- island: every popup morphs out of the Dynamic Island ---------- */
+let undoFn=null,islT=null,islBusyT=null,islGen=0,islState='idle';
+const ISL_OK=/^(saved|added|restored|imported|copied|moved|claim saved|rule saved|category saved|budget saved|goal saved|account (added|updated)|value updated|smart budgets applied|switched|sorted|marked|backup ready|deleted|account deleted)|saved$| set( to |$)|paid ·|profile created/i;
+const ISL_ERR=/couldn|can't|isn't|too big|stopped|won't|nothing in|off$|too many|looks empty|try again/i;
+const ISL_HINT=/^(type|pick|name|give|set a|add a|what is|slide|keep at|paste|long-press|select all|i need|tap )/i;
+function islKind(m){m=String(m);if(/…$|\.\.\.$/.test(m))return 'busy';if(ISL_ERR.test(m))return 'err';if(ISL_HINT.test(m))return 'hint';if(/streak/i.test(m))return 'streak';if(ISL_OK.test(m))return 'ok';return 'info'}
+const ISL_LOOK={ok:['check','#d4ff3a'],err:['x','#ff5a4e'],hint:['info','#ffb020'],busy:['dl','#5ad1e6'],streak:['flame','#ff8a3d'],info:['bell','#c9ccc3'],undo:['trash','#ff5a4e']};
+function islGeo(){
+  const p=$('#satp');const sat=p?Math.round(p.getBoundingClientRect().height):0;const W=innerWidth;
+  const di=sat>=51&&sat<=70&&W<=500;
+  return di?{di,W,top:sat>=62?14:11,w:126,h:37}:{di,W,top:sat?sat+6:10,w:120,h:40};
+}
+function islSet(el,g,o){el.style.top=g.top+'px';el.style.width=o.w+'px';el.style.height=o.h+'px';el.style.borderRadius=o.r+'px'}
+function islMeasure(html,cls,width){const m=$('#islm');m.className=cls;m.style.width=width?width+'px':'';m.innerHTML=html;const r={w:Math.ceil(m.scrollWidth),h:Math.ceil(m.scrollHeight)};m.innerHTML='';return r}
+/* island({title, sub, icon, color, trail, kind, undo, ms, busy}) */
+function island(o){
+  const el=$('#isl');if(!el)return;o=o||{};
+  const kind=o.kind||(o.undo?'undo':islKind(o.title));const look=ISL_LOOK[kind]||ISL_LOOK.info;
+  const icon=o.icon||look[0],color=o.color||look[1],busy=o.busy||kind==='busy';
+  undoFn=o.undo||null;clearTimeout(islT);clearTimeout(islBusyT);const gen=++islGen;
+  const g=islGeo();el.classList.toggle('di',g.di);el.classList.toggle('fb',!g.di);el.classList.toggle('hasbtn',!!o.undo);
+  const trail=busy?'<i class="spin" aria-hidden="true"></i>':o.undo?'':o.trail?`<span class="tv">${esc(o.trail)}</span>`:'';
+  const btn=o.undo?'Undo':'';
+  const lead=`<span class="li" style="background:${color}">${ic(icon,2.4)}</span>`;
+  const body=`<b>${esc(o.title||'')}</b>${o.sub?`<small>${esc(o.sub)}</small>`:''}`;
+  el.querySelector('.lead').innerHTML=lead;el.querySelector('.body').innerHTML=body;el.querySelector('.tv2').innerHTML=trail;
+  const b=$('#tbtn');b.textContent=btn;
+  // work out the shape
+  let shape;
+  if(g.di){
+    const w=Math.min(g.W-18,400);const bh=islMeasure(`<div class="body">${body}</div>`,'di-m',w-40-(btn?78:0)).h;
+    shape={w,h:44+Math.max(bh,28)+16,r:Math.min(46,(44+bh+16)/2)};
+  }else{
+    const one=islMeasure(`<div class="body nowrap">${body}</div>`,'fb-m').w;
+    const extra=12+30+10+(trail?(o.trail?islMeasure(`<span class="tv">${esc(o.trail)}</span>`,'fb-m').w+10:30):0)+(btn?72:0)+14;
+    let w=Math.min(g.W-24,one+extra),h=48;
+    if(one+extra>g.W-24||o.sub){const bh=islMeasure(`<div class="body">${body}</div>`,'fb-m',w-extra).h;h=Math.max(48,bh+20)}
+    shape={w:Math.max(w,150),h,r:Math.min(26,h/2)};
+  }
+  // start from the island (or a small pill) and spring out
+  const wasOpen=islState!=='idle';
+  if(!wasOpen){el.classList.add('notr');islSet(el,g,{w:g.w,h:g.h,r:g.h/2});el.classList.toggle('from',!g.di);void el.offsetWidth;el.classList.remove('notr')}
+  el.classList.remove('shut','compact','from');el.classList.add('on');
+  requestAnimationFrame(()=>{if(gen!==islGen)return;islSet(el,g,shape);el.classList.add('show');islState='open'});
+  if(busy){
+    // like a live activity: after a moment it settles into a compact pill beside the camera, still spinning
+    if(g.di)islBusyT=setTimeout(()=>{if(gen!==islGen)return;el.classList.add('compact');islSet(el,g,{w:g.w+76,h:g.h,r:g.h/2});islState='compact'},1700);
+    islT=setTimeout(()=>{if(gen===islGen)islClose()},30000);
+  }else islT=setTimeout(()=>{if(gen===islGen)islClose()},o.ms||(o.undo?5000:o.sub?3400:2600));
+}
+function islClose(){
+  const el=$('#isl');if(!el||islState==='idle')return;const gen=++islGen;clearTimeout(islT);clearTimeout(islBusyT);undoFn=null;
+  const g=islGeo();el.classList.add('shut');el.classList.remove('show');
+  setTimeout(()=>{if(gen!==islGen)return;el.classList.remove('compact');el.classList.toggle('from',!g.di);islSet(el,g,{w:g.w,h:g.h,r:g.h/2})},90);
+  setTimeout(()=>{if(gen!==islGen)return;el.classList.remove('on','shut');islState='idle'},560);
+}
+const toast=(m,undo)=>island({title:m,undo});
+setTimeout(()=>{const e=$('#isl');if(e)e.addEventListener('click',ev=>{if(!ev.target.closest('button')&&islState!=='compact')islClose()})});
 const initials=n=>String(n||'?').trim().slice(0,1).toUpperCase();
 const pcol=(names,n)=>PEOPLE[Math.max(0,names.indexOf(n))%PEOPLE.length];
 
@@ -1187,7 +1268,7 @@ function applyAlert(text){
   if(card&&K.type==='out'){K.acct=card.id;K.acctTouched=true}else if(mb){K.acct=mb.id;K.acctTouched=true}
   K.cat='';K.relief='';
   const r=autoCat(K.note);if(r&&catOf(r.cat)&&(K.type==='in'?inCats():outCats()).some(c=>c.k===r.cat)){K.cat=r.cat;if(K.type==='out')K.relief=catOf(r.cat).r||''}
-  K.alert=p;K.alertMsg='ok';K.panel=null;K.pick=null;drawEntry();return true;
+  K.alert=p;K.alertMsg='ok';K.panel=null;K.pick=null;drawEntry();island({kind:'info',icon:'bell',color:'#ffd23f',title:'Bank alert read',sub:'Check it, then slide to save',trail:(K.type==='in'?'+':'−')+fmt(p.amt)});return true;
 }
 function alertBanner(){
   if(!K||!K.alertMsg)return '';
@@ -1292,6 +1373,13 @@ function bindSlide(){
   const end=()=>{if(x0===null)return;const done=dx>max*.85;x0=null;k.style.transition='transform .2s';if(done){k.dataset.slid='1';saveEntry()}else{k.style.transform='';s.querySelector('.fill2').style.width='0';s.classList.remove('ready')}dx=0};
   k.onpointerup=end;k.onpointercancel=end;
 }
+function budgetPing(t,amt){
+  try{const k=ymOf(t.date);if(k!==ymOf(today()))return;
+    for(const ck of [t.cat,null]){const bi=budgetInfo(k,ck);if(!(bi.lim>0))continue;const before=(bi.spent-amt)/bi.lim;
+      const lvl=bi.used>=1?1:bi.used>=.8?.8:0;if(!lvl||before>=lvl)continue;const nm=ck?catOf(ck).n:'Your monthly budget';
+      island({kind:lvl>=1?'err':'hint',icon:'pie',title:lvl>=1?nm+' is over budget':nm+' is at '+Math.round(bi.used*100)+'%',sub:fmt(bi.spent)+' of '+fmt0(bi.lim)+' this month',ms:4000});return}
+  }catch(e){}
+}
 function syncK(){const n=$('#knote');if(n&&K)K.note=n.value;const d=$('#kdate');if(d&&d.value)K.date=d.value;const r=$('#krel');if(r)K.relief=r.value}
 function autoCat(note){const n=String(note||'').toLowerCase();for(const r of S.meta.rules||[]){if(r.word&&n.includes(String(r.word).toLowerCase()))return r}return null}
 async function saveEntry(){
@@ -1311,7 +1399,8 @@ async function saveEntry(){
   await putTx(t);
   if(img){try{await putRc(t.id,img)}catch(e){const u=Object.assign({},t);delete u.rc;putTx(u);toast('Saved, but the photo was too big to keep')}}
   if(rep&&metaOk()){S.meta.recurring.push({id:uidGen(),name:t.note||(t.type==='tr'?'Monthly transfer':catOf(t.cat).n),amt,cat:t.type==='tr'?'':t.cat,acct:t.acct,to:t.to||'',type:t.type==='tr'?'tr':'out',day:pd(t.date).getDate(),freq:'monthly',start:t.date,paid:{[ymOf(t.date)]:t.id}});putMeta()}
-  toast(wasNew?(t.type==='tr'?'Transfer saved':'Saved · '+fmt(amt)):'Updated');
+  {const c=t.type==='tr'?null:catOf(t.cat);island({kind:'ok',title:wasNew?(t.type==='tr'?'Transfer saved':'Saved'):'Updated',sub:t.note||(c?c.n:(accById(t.to)||{}).name||''),trail:(t.type==='out'?'−':t.type==='in'?'+':'')+fmt(amt),icon:c?c.i:'tr',color:c?c.c:'#5ad1e6'});
+  if(t.type==='out'&&wasNew)setTimeout(()=>budgetPing(t,amt),3500)}
 }
 function keyIn(k){
   if(!K)return;let e=K.expr;
@@ -1601,7 +1690,7 @@ document.addEventListener('click',e=>{
   case 'add':{if(sheetKind)closeSheet();openEntry(null,{type:b.dataset.t||'out',acct:b.dataset.acct,date:b.dataset.date});break}
   case 'edit':{const t=S.tx[id];if(t){closeSheet();openEntry(t)}break}
   case 'close':closeSheet();break;
-  case 'undo':if(undoFn){const f=undoFn;undoFn=null;$('#toast').classList.remove('on');f()}break;
+  case 'undo':if(undoFn){const f=undoFn;islClose();f()}break;
   case 'hide':PREF.hide=!PREF.hide;savePref();render();if(sheetKind===''&&$('#ov').classList.contains('open'))openLook();break;
   case 'streak':{const s=streak();toast(s?`${s}-day logging streak. Keep it going!`:'Log something today to start a streak');break}
   case 'hf':V.hf=v;render();break;
