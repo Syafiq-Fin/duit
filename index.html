@@ -258,6 +258,10 @@ textarea.in{min-height:90px}
 .sw.on{background:var(--acc)}
 .sw.on::after{transform:translateX(18px)}
 /* entry (light) */
+.en .abn{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;margin:6px 0 2px;padding:10px 12px;border-radius:12px;background:#eef7c9;color:#2b3300}
+.en .abn svg{width:16px;height:16px;flex:none;margin-top:1px}
+.en .abn.warn{background:#ffe1dd;color:#5a1410}
+.en textarea.in{min-height:96px;font-size:14px}
 .en .nb2{display:flex;justify-content:space-between;align-items:center;min-height:40px}
 .en .nb2 button{color:var(--sub);font-weight:500;font-size:15px;min-height:40px;min-width:56px;text-align:left}
 .en .nb2 button:last-child{text-align:right}
@@ -975,7 +979,7 @@ const MORE=[
 ['cards','Accounts','cards','#ffb020'],['tax','Tax relief','shield','#d4ff3a','NEW'],['budgets','Budgets','pie','#7ee081'],['goals','Goals','target','#4fc3f7'],
 ['split','Trips & split','split','#3ad6d0','NEW'],['calendar','Calendar','cal','#ff5a4e'],['bills','Bills & repeats','repeat','#ffd23f'],['wish','Wishlist','heart','#ff6b9a'],
 ['invest','Investments','up','#9b8cff'],['receipts','Receipts','rcpt','#f4f1de'],['smart','Smart budget','spark','#b39ddb','BETA'],['cats','Categories','tag','#ff8a3d'],
-['rules','Auto rules','wand','#80cbc4'],['import','Import','upload','#5ad1e6'],['backup','Backup','dl','#d6a46b'],['look','Appearance','palette','#ff9eb5'],
+['bankalert','Bank alert','bell','#ffd23f','NEW'],['rules','Auto rules','wand','#80cbc4'],['import','Import','upload','#5ad1e6'],['backup','Backup','dl','#d6a46b'],['look','Appearance','palette','#ff9eb5'],
 ['custom','Widgets','widget','#a0e7e5'],['alerts','Reminders','bell','#ffb86b'],['settings','Settings','gear','#c9ccc3'],['help','Help','help','#b0b5bb']];
 function vMore(){
   return `<div class="fade"><div class="top"><h1>More</h1><div class="t">${profBtn()}<button class="ib" data-a="go" data-v="settings" aria-label="Settings">${ic('gear')}</button></div></div>
@@ -1084,7 +1088,7 @@ function vSettings(){
   <div class="status ${mode==='db'?'ok':''}"><i></i>${st}</div></div>`;
 }
 function vHelp(){
-  const q=[['How do I log something fast?','Tap the lime +, type the amount, and slide to save. Leave the category empty and your auto rules or "Other" fill it in.'],['What does "still yours" mean?','Money in your bank, cash and e-wallets, minus bills and savings you planned for this month that haven\'t gone out yet.'],['How do credit cards work here?','Spending on a card adds to what you owe. Use Transfer from your bank to the card to pay it off. Set the limit to see how much you\'ve used.'],['How is tax relief counted?','Some categories count toward a relief automatically, like Books toward Lifestyle. You can change it on any entry, or add EPF and insurance as claims on the Tax relief screen.'],['What\'s the health score?','A quick 0 to 100 check: staying within budget, saving part of your income, having cash for upcoming bills, and keeping card use low. Tap it to see the breakdown.'],['Can friends add to a trip?','Not yet. Share copies a summary you can paste in your group chat, and the trip file lets a friend import it into their own Duit tracker.'],['Is my data private?',SOLO?'Yes. It stays on this phone and never goes to a server. Use Back up everything in Settings so you have a copy if you change phones.':'Yes. It\'s stored in a private space under your Claude account that only you can open.']];
+  const q=[['Can it fill an entry from my Maybank alert?','Yes. Copy the notification text (or a screenshot\'s text with Live Text), tap + then Bank alert, and tap Paste. It fills the amount, in or out, who and the date, and you slide to save. An iPhone Shortcut can do the copying for you: see the README in your duit repo.'],['How do I log something fast?','Tap the lime +, type the amount, and slide to save. Leave the category empty and your auto rules or "Other" fill it in.'],['What does "still yours" mean?','Money in your bank, cash and e-wallets, minus bills and savings you planned for this month that haven\'t gone out yet.'],['How do credit cards work here?','Spending on a card adds to what you owe. Use Transfer from your bank to the card to pay it off. Set the limit to see how much you\'ve used.'],['How is tax relief counted?','Some categories count toward a relief automatically, like Books toward Lifestyle. You can change it on any entry, or add EPF and insurance as claims on the Tax relief screen.'],['What\'s the health score?','A quick 0 to 100 check: staying within budget, saving part of your income, having cash for upcoming bills, and keeping card use low. Tap it to see the breakdown.'],['Can friends add to a trip?','Not yet. Share copies a summary you can paste in your group chat, and the trip file lets a friend import it into their own Duit tracker.'],['Is my data private?',SOLO?'Yes. It stays on this phone and never goes to a server. Use Back up everything in Settings so you have a copy if you change phones.':'Yes. It\'s stored in a private space under your Claude account that only you can open.']];
   return `<div class="fade"><div class="nb"><button data-a="back">Back</button><span class="tl">Help</span><span style="width:44px"></span></div><h1 style="font-size:28px">FAQ</h1>${q.map(([a,b])=>`<details class="card" style="margin-top:10px"><summary style="font-weight:600;cursor:pointer;min-height:24px">${a}</summary><p class="mute sm" style="margin:10px 0 0">${b}</p></details>`).join('')}</div>`;
 }
 
@@ -1113,6 +1117,98 @@ function go(v,id){
   V.view=v;try{history.replaceState(null,'','#'+v+(id?':'+id:''))}catch(e){}
   render();window.scrollTo(0,0);
 }
+
+/* ---------- bank alert parser (Maybank / MAE and similar) ---------- */
+const MONS={jan:1,feb:2,mar:3,apr:4,may:5,mei:5,jun:6,jul:7,aug:8,ogo:8,sep:9,oct:10,okt:10,nov:11,dec:12,dis:12};
+const titleCase=s=>/[a-z]/.test(s)||/^[A-Z0-9&]{2,4}$/.test(s)?s:s.toLowerCase().replace(/\b([a-z])/g,m=>m.toUpperCase()).replace(/\bBin\b/g,'bin').replace(/\bBinti\b/g,'binti').replace(/\b(Sdn|Bhd|Plc)\b/g,m=>m).replace(/\b(Mydebit|Duitnow)\b/g,m=>m);
+function cleanWho(w){
+  w=String(w||'').replace(/\s+/g,' ').replace(/^[\s.,;:\-]+/,'').replace(/^(?:the|a|an|mr\.?|ms\.?|en\.?|cik)\s+/i,'').replace(/[\s,.;:\-–—*]+$/,'').trim();
+  if(!w||/^(?:you|your|yours|me|my|account|acc|a\/c|card|kad|akaun|anda|the|this)\b/i.test(w))return '';
+  if(/^\d[\d\s\-*x]*$/i.test(w))return '';
+  return titleCase(w.slice(0,40).trim());
+}
+const STOP='(?=\\s+(?:via|on|pada|to|into|ke|at|di|for|ref|reference|rujukan|with|has|have|is|was|been|dated|using|from|melalui|tarikh|amount|rm|berjaya|telah|successful|successfully|sudah)\\b|\\s*[.,;:()|\\n]|\\s+\\d{1,2}[/\\-.]\\d|$)';
+function parseAlert(raw){
+  const s=String(raw||'').replace(/\r/g,'').replace(/[‘’`]/g,"'").replace(/[“”]/g,'"').replace(/[ \t ]+/g,' ').trim();
+  const one=s.replace(/\s*\n+\s*/g,' . ');
+  const L=one.toLowerCase();
+  const p={amt:0,type:'',who:'',date:'',time:'',last4:'',ref:'',got:[]};
+  if(!s)return p;
+  // amount: prefer a figure next to RM / MYR
+  let am=one.match(/(?:RM|MYR)\s*:?\s*([0-9][0-9,]*(?:\.\d{1,2})?)/i)||one.match(/(?:amount|jumlah|amt)\s*:?\s*([0-9][0-9,]*(?:\.\d{1,2})?)/i)||one.match(/\b([0-9]{1,3}(?:,[0-9]{3})*\.\d{2}|[0-9]+\.\d{2})\b/);
+  if(am){const v=parseFloat(am[1].replace(/,/g,''));if(v>0&&v<1e8){p.amt=r2(v);p.got.push('amount')}}
+  // money in or out
+  const score=(list)=>list.reduce((n,[re,w])=>n+(re.test(L)?w:0),0);
+  const inS=score([[/\b(?:you(?:'ve| have)? )?received\b/,3],[/\breceive\b/,2],[/\bcredited\b/,3],[/\b(?:credit|deposit)(?:ed)? (?:to|into) your\b/,3],[/\binto your\b/,2],[/\bto your (?:account|acc|a\/c|savings|current|mae|wallet)/,2],[/\b(?:paid|sent|transferred|pays?) you\b/,4],[/\bincoming\b/,2],[/\brefund/,2],[/\bcash ?back\b/,2],[/\bditerima\b/,3],[/\bmenerima\b/,3],[/\bterima\b/,2],[/\bdikreditkan\b/,3],[/\bmasuk\b/,2],[/\bsalary|gaji\b/,1]]);
+  const outS=score([[/\bdebited\b/,3],[/\bdidebitkan\b/,3],[/\bspent\b/,3],[/\bpurchase/,3],[/\bpembelian\b/,3],[/\bcharged\b/,3],[/\bfrom your (?:account|acc|a\/c|savings|current|card|mae|wallet)/,3],[/\byou(?:'ve| have)? (?:paid|sent|transferred|made)\b/,3],[/\btransfer(?:red)? (?:of rm[\d.,]+ )?to\b/,2],[/\bsuccessful(?:ly)? (?:paid|sent|transferred)\b/,2],[/\bpaid to\b/,3],[/\bsent to\b/,3],[/\bpayment (?:to|of|at|for)\b/,2],[/\bwithdraw/,3],[/\bpengeluaran\b/,3],[/\bbayaran\b/,2],[/\bpembayaran\b/,2],[/\bdipindahkan\b/,2],[/\b(?:card|kad)\b[^.]{0,40}\b(?:used|transaction|transaksi|purchase)\b/,3],[/\bpayment successful\b/,2],[/\bdigunakan\b/,3],[/\bberjaya dibayar\b/,3],[/\bat [a-z0-9]/,1],[/\btransaction\b/,1],[/\bpaid\b/,1]]);
+  const cardHit=/\b(?:card|kad)\b/.test(L)&&!/\brefund|\bcredited\b|\bdikreditkan\b/.test(L);
+  if(inS||outS||cardHit){p.type=inS>outS?'in':(outS>inS||cardHit)?'out':'';if(p.type)p.got.push('type')}
+  // who: labelled fields first
+  const lab=one.match(/\b(?:merchant|recipient(?: name)?|beneficiary(?: name)?|payee|sender(?: name)?|payer|penerima|pengirim|peniaga)\s*(?:name)?\s*[:\-]\s*([^.|;\n]{2,60}?)(?=\s+\.|\s*[|;]|\s+(?:ref|reference|amount|date|rm)\b|$)/i);
+  let who=lab?cleanWho(lab[1]):'';
+  if(!who){
+    const from=one.match(new RegExp('\\b(?:from|daripada|dari)\\s+(.{2,60}?)'+STOP,'i'));
+    const to=one.match(new RegExp('\\b(?:to|at|kepada|di)\\s+(?!your\\b|you\\b|anda\\b|akaun\\b)(.{2,60}?)'+STOP,'i'));
+    const fw=from?cleanWho(from[1]):'',tw=to?cleanWho(to[1]):'';
+    who=p.type==='in'?(fw||tw):p.type==='out'?(tw||fw):(fw||tw);
+  }
+  if(who){p.who=who;p.got.push('who')}
+  // card or account ending
+  const l4=one.match(/(?:ending(?: with| in)?|end(?:ing)? no\.?|berakhir(?: dengan)?)\s*[:#]?\s*[*xX•·]*\s*(\d{4})\b/i)||one.match(/[*xX•]{2,}[\s\-]?(\d{4})\b/)||one.match(/\b(?:card|kad|acc(?:ount)?|a\/c|akaun)\s*(?:no\.?|number)?\s*[:#]?\s*(\d{4})\b(?![\/\-.:]\d)/i);
+  if(l4)p.last4=l4[1];
+  // date
+  const now=new Date(),cy=now.getFullYear();let dd=null;
+  let m=one.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/);
+  if(m)dd=[+m[1],+m[2],+m[3]];
+  if(!dd&&(m=one.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/))){let y=+m[3];if(y<100)y+=2000;dd=[y,+m[2],+m[1]]}
+  if(!dd&&(m=one.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?,?(?:\s+(\d{4}|\d{2})\b)?/))){const mo=MONS[m[2].slice(0,3).toLowerCase()]||MONS[m[2].slice(0,4).toLowerCase()];if(mo){let y=m[3]?+m[3]:cy;if(y<100)y+=2000;dd=[y,mo,+m[1]]}}
+  if(!dd&&(m=one.match(/\b([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/))){const mo=MONS[m[1].slice(0,3).toLowerCase()];if(mo)dd=[+m[3],mo,+m[2]]}
+  if(dd){const [y,mo,d]=dd;const t=new Date(y,mo-1,d);if(t.getMonth()===mo-1&&t.getDate()===d&&y>2000&&t-now<864e5*2){p.date=`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;p.got.push('date')}}
+  if(!p.date){if(/\byesterday\b|\bsemalam\b/.test(L)){const t=new Date();t.setDate(t.getDate()-1);p.date=ymdOf(t);p.got.push('date')}}
+  const tms=[...one.matchAll(/\b(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap]\.?m\.?)?/gi)],tm=tms[tms.length-1];
+  if(tm){let h=+tm[1];const ap=(tm[3]||'').toLowerCase();if(ap.startsWith('p')&&h<12)h+=12;if(ap.startsWith('a')&&h===12)h=0;if(h<24)p.time=String(h).padStart(2,'0')+':'+tm[2]}
+  // reference the sender typed (skip long codes)
+  const rf=one.match(/\b(?:recipient reference|reference|ref|rujukan|note|nota)\s*(?:no\.?)?\s*[:\-]?\s*"?([^".|;]{2,40}?)"?(?=\s+\.|\s*[|;.]|\s+(?:on|via|date|rm)\b|$)/i);
+  if(rf){const r=rf[1].trim();if(/[a-z]{3}/i.test(r)&&!/\d{6,}/.test(r))p.ref=r.slice(0,40)}
+  return p;
+}
+function ymdOf(t){return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`}
+/* fill the open entry from a parsed alert; nothing is saved until you slide */
+function applyAlert(text){
+  if(!K)return false;const p=parseAlert(text);
+  if(!(p.amt>0)){K.alertMsg='bad';drawEntry();return false}
+  const accList=accts();
+  const card=p.last4?accList.find(a=>a.last4&&a.last4===p.last4):null;
+  const mb=accList.find(a=>a.type!=='card'&&/maybank|\bmae\b|m2u/i.test(a.name));
+  K.type=p.type||K.type||'out';if(K.type==='tr')K.type='out';
+  K.expr=String(p.amt);
+  K.note=[p.who,p.ref&&p.ref.toLowerCase()!==String(p.who).toLowerCase()?p.ref:''].filter(Boolean).join(' · ').slice(0,80);
+  if(p.date)K.date=p.date;
+  if(card&&K.type==='out'){K.acct=card.id;K.acctTouched=true}else if(mb){K.acct=mb.id;K.acctTouched=true}
+  K.cat='';K.relief='';
+  const r=autoCat(K.note);if(r&&catOf(r.cat)&&(K.type==='in'?inCats():outCats()).some(c=>c.k===r.cat)){K.cat=r.cat;if(K.type==='out')K.relief=catOf(r.cat).r||''}
+  K.alert=p;K.alertMsg='ok';K.panel=null;K.pick=null;drawEntry();return true;
+}
+function alertBanner(){
+  if(!K||!K.alertMsg)return '';
+  if(K.alertMsg==='bad')return `<p class="abn warn">I couldn't find an amount in that text. Check it has RM and a number, or type the amount.</p>`;
+  const p=K.alert,miss=[];if(!p.got.includes('type'))miss.push('in or out');if(!p.who)miss.push('who');if(!p.date)miss.push('date');
+  return `<p class="abn">${ic('bell')}Filled from your bank alert${p.time?' ('+esc(p.time)+')':''}. ${miss.length?'Couldn\'t read '+esc(miss.join(', '))+'. ':''}Check it, then slide to save.</p>`;
+}
+async function pasteAlert(){
+  let t='';try{t=navigator.clipboard&&navigator.clipboard.readText?await navigator.clipboard.readText():''}catch(e){}
+  if(t){const ta=$('#kalert');if(ta)ta.value=t;applyAlert(t)}else toast('Long-press the box and tap Paste');
+}
+/* duit/#alert=<text> or ?alert=<text>, used by the iPhone Shortcut */
+function alertFromUrl(){
+  let t='';
+  try{const h=location.hash;if(h.startsWith('#alert='))t=decodeURIComponent(h.slice(7).replace(/\+/g,' '));
+    else{const q=new URLSearchParams(location.search);t=q.get('alert')||''}}catch(e){}
+  if(!t)return false;
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  go('home');setTimeout(()=>{openEntry(null,{});applyAlert(t)},50);return true;
+}
+window.duitParseAlert=parseAlert;
 
 /* ---------- sheets ---------- */
 let lastFocus=null,sheetKind='';
@@ -1168,13 +1264,14 @@ function drawEntry(){
     if(K.panel==='date')p=`<label class="f">Date<input class="in" type="date" id="kdate" value="${esc(K.date)}" max="2100-12-31"></label><div class="chips" style="margin-top:8px"><button class="pill" data-a="kday" data-v="0">Today</button><button class="pill" data-a="kday" data-v="-1">Yesterday</button><button class="pill" data-a="kday" data-v="-2">2 days ago</button></div>`;
     if(K.panel==='rel')p=`<label class="f">Counts toward tax relief<select class="in" id="krel">${relOpts(K.relief)}</select></label><p class="note" style="color:var(--sub)">${K.relief&&RK[K.relief]?esc(RK[K.relief].d):'Pick a relief if this spending can be claimed with LHDN.'}</p>`;
     if(K.panel==='rc')p=`${K.rcImg||K.rcShow?`<img class="rcp" alt="Receipt photo" src="${esc(K.rcImg||K.rcShow)}">`:''}<div class="g2" style="margin-top:8px"><button class="btn ghost" data-a="kphoto">${ic('camera')}${K.rc||K.rcImg?'Replace photo':'Add photo'}</button>${sampler?`<button class="btn ghost" data-a="kscan">${ic('spark')}Read it for me</button>`:''}</div>${K.rc||K.rcImg?`<button class="btn danger" data-a="krcdel">Remove photo</button>`:''}<p class="note" style="color:var(--sub)">Photos stay private to your account.${sampler?' "Read it for me" asks Claude to fill in the amount, shop and date.':''}</p>`;
+    if(K.panel==='alert')p=`<textarea class="in" id="kalert" placeholder="Paste the Maybank or MAE notification text here" aria-label="Bank alert text"></textarea><div class="g2" style="margin-top:8px"><button class="btn ghost" data-a="kalertpaste">${ic('upload')}Paste</button><button class="btn" data-a="kalertgo">${ic('spark')}Fill it in</button></div><p class="note" style="color:var(--sub)">Reads the amount, money in or out, who, and the date. Nothing is saved until you slide.</p>`;
     if(K.panel==='rep')p=`<button class="opt" data-a="krep"><span class="t"><b>Repeat every month</b><small>Adds it to Bills & repeats on day ${pd(K.date).getDate()}</small></span><span class="sw ${K.repeat?'on':''}"></span></button>`;
-    lower=`<div class="sh" style="margin-top:12px"><h3>${{date:'Date',rel:'Tax relief',rc:'Receipt',rep:'Repeat'}[K.panel]}</h3><button class="link" style="color:var(--sub)" data-a="kpanel" data-v="">Done</button></div>${p}`;
+    lower=`<div class="sh" style="margin-top:12px"><h3>${{date:'Date',rel:'Tax relief',rc:'Receipt',rep:'Repeat',alert:'Bank alert'}[K.panel]}</h3><button class="link" style="color:var(--sub)" data-a="kpanel" data-v="">Done</button></div>${p}`;
   }else{
     lower=`<div class="ops">${['+','-','×','÷'].map(o=>`<button data-a="kop" data-v="${o}" aria-label="${{'+':'Plus','-':'Minus','×':'Times','÷':'Divide'}[o]}">${o==='-'?'−':o}</button>`).join('')}</div>
     <div class="keys">${['1','2','3','4','5','6','7','8','9','.','0','del'].map(k=>`<button data-a="key" data-v="${k}" aria-label="${k==='del'?'Delete':k}">${k==='del'?ic('del'):k}</button>`).join('')}</div>`;
   }
-  const chips=`<div class="xtra"><button class="${K.date!==today()?'on':''}" data-a="kpanel" data-v="date">${ic('cal')}${esc(dayLabel(K.date))}</button>${ty==='out'?`<button class="${K.relief?'on':''}" data-a="kpanel" data-v="rel">${ic('shield')}${K.relief&&RK[K.relief]?esc(RK[K.relief].n):'Tax relief'}</button>`:''}<button class="${K.rc||K.rcImg?'on':''}" data-a="kpanel" data-v="rc">${ic('camera')}Receipt</button>${!K.id&&ty!=='in'?`<button class="${K.repeat?'on':''}" data-a="kpanel" data-v="rep">${ic('repeat')}Repeat</button>`:''}${K.id?`<button data-a="kdel" style="color:var(--red)">${ic('trash')}Delete</button>`:''}</div>`;
+  const chips=`<div class="xtra">${!K.id?`<button class="${K.alertMsg==='ok'?'on':''}" data-a="kpanel" data-v="alert">${ic('bell')}Bank alert</button>`:''}<button class="${K.date!==today()?'on':''}" data-a="kpanel" data-v="date">${ic('cal')}${esc(dayLabel(K.date))}</button>${ty==='out'?`<button class="${K.relief?'on':''}" data-a="kpanel" data-v="rel">${ic('shield')}${K.relief&&RK[K.relief]?esc(RK[K.relief].n):'Tax relief'}</button>`:''}<button class="${K.rc||K.rcImg?'on':''}" data-a="kpanel" data-v="rc">${ic('camera')}Receipt</button>${!K.id&&ty!=='in'?`<button class="${K.repeat?'on':''}" data-a="kpanel" data-v="rep">${ic('repeat')}Repeat</button>`:''}${K.id?`<button data-a="kdel" style="color:var(--red)">${ic('trash')}Delete</button>`:''}</div>`;
   const ok=amt>0&&K.acct&&(ty!=='tr'||(K.to&&K.to!==K.acct));
   el.innerHTML=`<div class="nb2"><button data-a="close">Cancel</button><b>${title}</b><button data-a="kmore" aria-label="More options">More</button></div>
   <div class="tri" role="tablist">${[['in','Inflow'],['out','Outflow'],['tr','Transfer']].map(([k,n])=>`<button class="${ty===k?'on':''}" data-a="ktype" data-v="${k}" role="tab" aria-selected="${ty===k}">${n}</button>`).join('')}</div>
@@ -1183,6 +1280,7 @@ function drawEntry(){
   <div class="cur"><span>MYR</span></div>
   <div class="amt" aria-live="polite">${ty==='out'?'−':ty==='in'?'+':''}RM${esc(fmtP(amt))}</div>
   <div class="expr">${hasOp?esc(K.expr.replace(/-/g,'−'))+' =':''}</div>
+  ${alertBanner()}
   ${chips}${lower}
   <div class="slide ${ok?'':'dis'}" id="slide"><div class="fill2"></div><span>${ok?'Slide to save':(amt>0?(ty==='tr'?'Pick two different accounts':'Pick an account'):'Type an amount')}</span><button class="knob" id="knob" data-a="ksave" aria-label="Save" ${ok?'':'aria-disabled="true"'}>${ic('right')}</button></div>`;
   bindSlide();
@@ -1497,7 +1595,7 @@ document.addEventListener('click',e=>{
   switch(a){
   case 'go':closeSheet();go(v);break;
   case 'back':go(backTo&&backTo!==V.view?backTo:'home');break;
-  case 'more':if(['import'].includes(v))pickFile('csv');else if(v==='export')exportCsv();else if(v==='backup')backupAll();else if(v==='look')openLook();else if(v==='custom')openCustom();else if(v==='invest'){PREF.asort='bal';savePref();go('cards')}else go(v);break;
+  case 'more':if(['import'].includes(v))pickFile('csv');else if(v==='export')exportCsv();else if(v==='backup')backupAll();else if(v==='bankalert'){openEntry(null,{});K.panel='alert';drawEntry()}else if(v==='look')openLook();else if(v==='custom')openCustom();else if(v==='invest'){PREF.asort='bal';savePref();go('cards')}else go(v);break;
   case 'mprev':case 'mnext':{const d=new Date(V.y,V.m+(a==='mnext'?1:-1),1);V.y=d.getFullYear();V.m=d.getMonth();render();break}
   case 'yprev':case 'ynext':V.taxY+=a==='ynext'?1:-1;render();break;
   case 'add':{if(sheetKind)closeSheet();openEntry(null,{type:b.dataset.t||'out',acct:b.dataset.acct,date:b.dataset.date});break}
@@ -1519,6 +1617,8 @@ document.addEventListener('click',e=>{
   /* entry */
   case 'ktype':syncK();K.type=v;K.cat='';K.relief='';K.pick=null;if(v==='tr'){const L=accts(),fa=L.find(x=>x.id===K.acct);if(fa&&fa.type==='card'){const nb=L.find(x=>x.type!=='card');if(nb){if(!K.to||K.to===nb.id)K.to=fa.id;K.acct=nb.id}}if(!K.to||K.to===K.acct){const c=L.find(x=>x.id!==K.acct);K.to=c?c.id:''}}drawEntry();break;
   case 'kpick':syncK();K.pick=v||null;K.panel=null;drawEntry();break;
+  case 'kalertpaste':pasteAlert();break;
+  case 'kalertgo':{const t=val('kalert');if(!t.trim()){toast('Paste the alert text first');break}applyAlert(t);break}
   case 'kpanel':syncK();K.panel=v||null;K.pick=null;drawEntry();break;
   case 'kmore':syncK();K.panel=K.panel?null:'date';drawEntry();break;
   case 'kset':syncK();if(b.dataset.f==='cat'){K.cat=v;if(K.type==='out')K.relief=catOf(v).r||''}else if(b.dataset.f==='to')K.to=v;else{K.acct=v;K.acctTouched=true;if(K.to===v)K.to=''}K.pick=null;buzz();drawEntry();break;
@@ -1629,12 +1729,12 @@ document.addEventListener('keydown',e=>{
   else if(['+','-','*','/'].includes(e.key)){e.preventDefault();opIn({'*':'×','/':'÷'}[e.key]||e.key)}
   else if(e.key==='Enter'&&!e.target.closest('button')){e.preventDefault();saveEntry()}
 });
-window.addEventListener('hashchange',()=>{const [v,id]=decodeURIComponent(location.hash.slice(1)).split(':');if(v&&v!==V.view)go(v,id)});
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#alert=')){alertFromUrl();return}const [v,id]=decodeURIComponent(location.hash.slice(1)).split(':');if(v&&v!==V.view)go(v,id)});
 
 /* ---------- start ---------- */
 applyLocal();rebuildCats();applyAccent();
 {const [v,id]=decodeURIComponent(location.hash.slice(1)).split(':');if(v&&ROUTES.concat(['stats','wallet']).includes(v)){V.view=v==='stats'?'money':v==='wallet'?'cards':v;if(id){V.acct=id;V.trip=id}}}
-render();connect();
+render();connect();alertFromUrl();
 }
 </script>
 </body>
